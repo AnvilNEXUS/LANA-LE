@@ -17,7 +17,20 @@
   var INIT_MONTH = (NOW.getFullYear() >= 2026 && NOW.getFullYear() <= 2031) ? (NOW.getMonth() + 1) : 1;
   var INIT_DAY = (NOW.getFullYear() >= 2026 && NOW.getFullYear() <= 2031) ? NOW.getDate() : 1;
 
+  var PAGES = [
+    { id: 'overview', num: '01', en: 'Overview & Signature', vi: 'Tổng Quan & Chữ Ký', descEn: 'Executive portrait, live daily alignment & Signature Matrix.', descVi: 'Chân dung tổng quan, nhịp hôm nay & Ma trận Chữ ký.' },
+    { id: 'blueprint', num: '02', en: 'The Big Six Blueprint', vi: 'Lục Trụ Cốt Lõi', descEn: 'Life Path 33/6, Expression, Soul Urge, Personality, Birthday & Maturity.', descVi: 'Đường Đời 33/6, Sứ Mệnh, Linh Hồn, Nhân Cách, Ngày Sinh & Trưởng Thành.' },
+    { id: 'name-shift', num: '03', en: 'Deep Name Architecture', vi: 'Cấu Trúc Tên Chuyên Sâu', descEn: 'Interactive letter workbench, Inclusion 1–9, Planes, Modes & Bridges.', descVi: 'Bàn soi chữ cái, Bảng Tần suất 1–9, Mặt phẳng, Hành vi & Cầu nối.' },
+    { id: 'grid', num: '04', en: 'Pythagorean 3×3 Grid', vi: 'Biểu Đồ Ngày Sinh 3×3', descEn: 'David Phillips 3×3 grid, glowing Arrows & LANA LE load relief gauge.', descVi: 'Lưới 3×3 chuẩn David Phillips, các Mũi tên & thước giảm tải LANA LE.' },
+    { id: 'karmic-masters', num: '05', en: 'Master Dial & Karmic Audit', vi: 'Bậc Thầy & Nợ Nghiệp', descEn: 'Interactive 33/11/22 Voltage Dial & empowering Karmic Debt reframers.', descVi: 'Đồng hồ điện áp 33/11/22 & thấu hiểu chuyển hóa Nợ Nghiệp.' },
+    { id: 'timeline', num: '06', en: 'Lifespan Timeline', vi: 'Dòng Thời Gian Cuộc Đời', descEn: 'Age 0–74 scrubber, Periods, Pinnacles, Challenges & Letter Transits.', descVi: 'Thanh tuổi 0–74, Giai đoạn, Đỉnh cao, Thử thách & Chuyển vận chữ cái.' },
+    { id: 'calendar', num: '07', en: 'Calendar & 2027 Compass', vi: 'Lịch Vận Trình & 2027', descEn: 'Real-time 2026–2031 calendar, 6-year trajectory & .ics export.', descVi: 'Lịch thực tế 2026–2031, quỹ đạo 6 năm & xuất lịch mốc .ics.' },
+    { id: 'chaldean', num: '08', en: 'East-Meets-West Chaldean', vi: 'Lăng Kính Chaldean', descEn: '1–8 phonetic comparison, LANA LE invariance & Cheiro vs. Goodman.', descVi: 'Đối chiếu âm vị 1–8, tính bất biến LANA LE & Cheiro vs. Goodman.' },
+    { id: 'playbook', num: '09', en: 'Playbook & Private Journal', vi: 'Cẩm Nang & Nhật Ký', descEn: 'Four creative paradoxes, alignment checklists & local reflections.', descVi: 'Bốn nghịch lý sáng tạo, danh mục ứng dụng & nhật ký riêng tư.' }
+  ];
+
   var state = {
+    activePage: 'overview',
     theme: 'light',
     lang: 'en',
     perspective: 'all',
@@ -235,6 +248,26 @@
               'Tên gọi LANA LE nâng Số Nhân Cách hằng ngày lên đúng Bậc Thầy 11/2—đưa nguồn sáng Số Trưởng Thành (11/2) tỏa rạng ngay trong giao tiếp thường nhật.') +
           '</div>' +
           '<div class="svg-frame" style="max-width:460px">' + V.renderResonanceConnectorSVG(state.lang) + '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="folio-index-wrap">' +
+        '<div class="surface-card-header" style="border-bottom:0;padding-bottom:.4rem">' +
+          '<div>' +
+            '<span class="section-kicker">' + t('Illuminated Folio Directory', 'Mục Lục Các Trang Hồ Sơ') + '</span>' +
+            '<h2 class="surface-card-title">' + t('Explore Individual Dossier Pages', 'Khám Phá Từng Trang Chuyên Đề') + '</h2>' +
+          '</div>' +
+        '</div>' +
+        '<div class="folio-index-grid">' +
+          PAGES.slice(1).map(function (pg) {
+            return (
+              '<a href="#' + pg.id + '" class="folio-index-card">' +
+                '<span class="folio-index-num">' + t('Page ', 'Trang ') + pg.num + '</span>' +
+                '<span class="folio-index-title">' + t(pg.en, pg.vi) + '</span>' +
+                '<span class="folio-index-desc">' + t(pg.descEn, pg.descVi) + '</span>' +
+              '</a>'
+            );
+          }).join('') +
         '</div>' +
       '</div>';
   }
@@ -1377,17 +1410,18 @@
     saveState();
     syncChromeLanguage();
 
-    // Update section titles, SVGs & non-card controls cleanly while flipping cards with a gentle wave
+    // Update section titles, SVGs & controls cleanly while animating visible active-page cards with a gentle wave
     renderAll();
+    applyActivePage(false);
 
-    var cards = document.querySelectorAll('.flip-card');
+    var activeSec = document.getElementById(state.activePage);
+    var cards = activeSec ? activeSec.querySelectorAll('.flip-card') : document.querySelectorAll('.flip-card');
     var targetFlip = state.lang === 'vi';
     cards.forEach(function (card, idx) {
       var inner = card.querySelector('.flip-card-inner');
       if (!inner) return;
-      // Start from opposite face momentarily so wave animation sweeps smoothly
       card.classList.toggle('is-flipped', !targetFlip);
-      inner.style.transitionDelay = Math.min(idx * 22, 320) + 'ms';
+      inner.style.transitionDelay = Math.min(idx * 28, 300) + 'ms';
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
           card.classList.toggle('is-flipped', targetFlip);
@@ -1397,6 +1431,27 @@
         inner.style.transitionDelay = '';
       }, 950);
     });
+  }
+
+  function renderChapterPager() {
+    var pager = document.getElementById('chapter-pager');
+    if (!pager) return;
+    var idx = PAGES.findIndex(function (p) { return p.id === state.activePage; });
+    if (idx < 0) idx = 0;
+    var prev = idx > 0 ? PAGES[idx - 1] : null;
+    var next = idx < PAGES.length - 1 ? PAGES[idx + 1] : null;
+
+    var prevHtml = prev
+      ? '<a href="#' + prev.id + '" class="pager-link"><span class="pager-dir">← ' + t('Previous Page · ' + prev.num, 'Trang Trước · ' + prev.num) + '</span><span class="pager-title">' + t(prev.en, prev.vi) + '</span></a>'
+      : '<div></div>';
+
+    var centerHtml = '<div class="pager-status">' + t('Page ' + (idx + 1) + ' of ' + PAGES.length, 'Trang ' + (idx + 1) + ' / ' + PAGES.length) + '</div>';
+
+    var nextHtml = next
+      ? '<a href="#' + next.id + '" class="pager-link is-next"><span class="pager-dir">' + t('Next Page · ' + next.num, 'Trang Tiếp · ' + next.num) + ' →</span><span class="pager-title">' + t(next.en, next.vi) + '</span></a>'
+      : '<a href="#overview" class="pager-link is-next"><span class="pager-dir">' + t('Return to Cover · 01', 'Về Trang Đầu · 01') + ' ↺</span><span class="pager-title">' + t(PAGES[0].en, PAGES[0].vi) + '</span></a>';
+
+    pager.innerHTML = prevHtml + centerHtml + nextHtml;
   }
 
   function renderAll() {
@@ -1409,29 +1464,58 @@
     renderCalendarSection();
     renderChaldean();
     renderPlaybook();
+    renderChapterPager();
     renderFooter();
     renderMobileDrawer();
     syncChromeLanguage();
   }
 
-  /* -------------------- Scroll Progress & Hash Routing -------------------- */
-  function updateScrollProgressAndNav() {
-    var scrollTop = window.scrollY || document.documentElement.scrollTop;
-    var docH = document.documentElement.scrollHeight - window.innerHeight;
-    var pct = docH > 0 ? Math.min(100, Math.max(0, (scrollTop / docH) * 100)) : 0;
-    var bar = document.getElementById('reading-progress-fill');
-    if (bar) bar.style.width = pct.toFixed(1) + '%';
+  /* -------------------- Multi-Page Hash Router & Folio Progress -------------------- */
+  function resolveHashPage() {
+    var raw = (window.location.hash || '').replace(/^#/, '').trim();
+    var found = PAGES.find(function (p) { return p.id === raw; });
+    return found ? found.id : 'overview';
+  }
 
-    var sections = document.querySelectorAll('.dossier-section');
-    var activeId = 'overview';
-    sections.forEach(function (sec) {
-      var rect = sec.getBoundingClientRect();
-      if (rect.top <= 160) activeId = sec.id;
+  function applyActivePage(shouldScrollTop) {
+    var idx = PAGES.findIndex(function (p) { return p.id === state.activePage; });
+    if (idx < 0) {
+      idx = 0;
+      state.activePage = 'overview';
+    }
+    var activeMeta = PAGES[idx];
+
+    document.querySelectorAll('.dossier-section').forEach(function (sec) {
+      sec.classList.toggle('is-active-page', sec.id === state.activePage);
     });
 
     document.querySelectorAll('.nav-link[data-nav]').forEach(function (link) {
-      link.classList.toggle('is-active', link.getAttribute('data-nav') === activeId);
+      var isAct = link.getAttribute('data-nav') === state.activePage;
+      link.classList.toggle('is-active', isAct);
+      if (isAct) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
     });
+
+    var bar = document.getElementById('reading-progress-fill');
+    if (bar) {
+      bar.style.width = (((idx + 1) / PAGES.length) * 100).toFixed(1) + '%';
+    }
+
+    document.title = t(activeMeta.en, activeMeta.vi) + ' · LANA LE — Numerological Dossier';
+    renderChapterPager();
+
+    if (shouldScrollTop) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }
+
+  function handleRouteChange() {
+    var nextId = resolveHashPage();
+    var changed = nextId !== state.activePage;
+    state.activePage = nextId;
+    hidePopover();
+    closeAllDrawers();
+    applyActivePage(changed);
   }
 
   /* -------------------- Export / Import Handlers -------------------- */
@@ -1856,17 +1940,17 @@
       }
     });
 
-    window.addEventListener('scroll', updateScrollProgressAndNav, { passive: true });
-    window.addEventListener('hashchange', updateScrollProgressAndNav);
+    window.addEventListener('hashchange', handleRouteChange);
   }
 
   /* -------------------- Boot -------------------- */
   function init() {
     loadState();
+    state.activePage = resolveHashPage();
     applyTheme();
     renderAll();
+    applyActivePage(false);
     bindEvents();
-    updateScrollProgressAndNav();
   }
 
   if (document.readyState === 'loading') {
