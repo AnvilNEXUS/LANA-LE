@@ -1340,14 +1340,73 @@
   }
 
   /* -------------------- Floating Glossary Term Popover -------------------- */
+  var POPOVER_HIDE_DELAY_MS = 3000;
+  var POPOVER_TAP_HIDE_DELAY_MS = 3500;
   var popoverHideTimer = null;
+  var popoverFadeTimer = null;
+  var isPointerOverPopover = false;
+  var isPointerOverTermAnchor = false;
+  var activePopoverAnchor = null;
 
-  function showTermPopover(termId, anchorEl) {
+  function clearPopoverTimers() {
+    if (popoverHideTimer) {
+      clearTimeout(popoverHideTimer);
+      popoverHideTimer = null;
+    }
+    if (popoverFadeTimer) {
+      clearTimeout(popoverFadeTimer);
+      popoverFadeTimer = null;
+    }
+  }
+
+  function isPopoverActivelyHovered() {
+    return isPointerOverPopover || isPointerOverTermAnchor;
+  }
+
+  function fadeOutAndHidePopover() {
+    var pop = document.getElementById('term-popover');
+    if (!pop || pop.hidden || isPopoverActivelyHovered()) return;
+    pop.classList.add('is-fading');
+    popoverFadeTimer = setTimeout(function () {
+      popoverFadeTimer = null;
+      if (isPopoverActivelyHovered()) {
+        pop.classList.remove('is-fading');
+        return;
+      }
+      pop.hidden = true;
+      pop.classList.remove('is-fading');
+      activePopoverAnchor = null;
+    }, 220);
+  }
+
+  function schedulePopoverAutoHide(delayMs) {
+    clearPopoverTimers();
+    var pop = document.getElementById('term-popover');
+    if (!pop || pop.hidden) return;
+    if (isPopoverActivelyHovered()) return;
+    var wait = typeof delayMs === 'number' ? delayMs : POPOVER_HIDE_DELAY_MS;
+    popoverHideTimer = setTimeout(function () {
+      popoverHideTimer = null;
+      fadeOutAndHidePopover();
+    }, wait);
+  }
+
+  function showTermPopover(termId, anchorEl, openedByHover) {
     var term = G.terms.find(function (x) { return x.id === termId; });
     var pop = document.getElementById('term-popover');
     if (!term || !pop || !anchorEl) return;
 
-    clearTimeout(popoverHideTimer);
+    clearPopoverTimers();
+    pop.classList.remove('is-fading');
+    activePopoverAnchor = anchorEl;
+
+    var canHover = !(window.matchMedia && window.matchMedia('(hover: none)').matches);
+    if (openedByHover) {
+      isPointerOverTermAnchor = true;
+    } else {
+      isPointerOverTermAnchor = Boolean(canHover && anchorEl.matches && anchorEl.matches(':hover'));
+    }
+
     pop.innerHTML =
       '<div class="popover-head">' +
         '<div class="popover-title">' + escapeHtml(t(term.termEn, term.termVi)) + '</div>' +
@@ -1368,11 +1427,22 @@
     }
     pop.style.left = left + 'px';
     pop.style.top = top + 'px';
+
+    if (!isPopoverActivelyHovered()) {
+      schedulePopoverAutoHide(POPOVER_TAP_HIDE_DELAY_MS);
+    }
   }
 
   function hidePopover() {
+    clearPopoverTimers();
+    isPointerOverPopover = false;
+    isPointerOverTermAnchor = false;
+    activePopoverAnchor = null;
     var pop = document.getElementById('term-popover');
-    if (pop) pop.hidden = true;
+    if (pop) {
+      pop.classList.remove('is-fading');
+      pop.hidden = true;
+    }
   }
 
   /* -------------------- Global Language Wave Flip & Static Chrome Sync -------------------- */
@@ -1568,7 +1638,7 @@
       var termBtn = target.closest('.term-link');
       if (termBtn) {
         e.stopPropagation();
-        showTermPopover(termBtn.getAttribute('data-term'), termBtn);
+        showTermPopover(termBtn.getAttribute('data-term'), termBtn, false);
         return;
       }
 
@@ -1806,14 +1876,57 @@
       }
     });
 
-    // Desktop hover popover for glossary terms
-    document.addEventListener('mouseover', function (e) {
-      if (window.matchMedia && window.matchMedia('(hover: none)').matches) return;
+    // Desktop hover popover for glossary terms (auto-hides after a few seconds unless hovered)
+    document.addEventListener('pointerover', function (e) {
+      if (e.pointerType !== 'mouse') return;
       var termBtn = e.target.closest('.term-link');
       if (termBtn) {
-        showTermPopover(termBtn.getAttribute('data-term'), termBtn);
+        showTermPopover(termBtn.getAttribute('data-term'), termBtn, true);
       }
     });
+
+    document.addEventListener('pointerout', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      var termBtn = e.target.closest('.term-link');
+      if (termBtn && (!e.relatedTarget || !termBtn.contains(e.relatedTarget))) {
+        isPointerOverTermAnchor = false;
+        var pop = document.getElementById('term-popover');
+        if (!pop || !e.relatedTarget || !pop.contains(e.relatedTarget)) {
+          schedulePopoverAutoHide(POPOVER_HIDE_DELAY_MS);
+        }
+      }
+    });
+
+    var termPopoverEl = document.getElementById('term-popover');
+    if (termPopoverEl) {
+      termPopoverEl.addEventListener('pointerenter', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        isPointerOverPopover = true;
+        clearPopoverTimers();
+        termPopoverEl.classList.remove('is-fading');
+      });
+      termPopoverEl.addEventListener('pointerleave', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        isPointerOverPopover = false;
+        if (!e.relatedTarget || !activePopoverAnchor || !activePopoverAnchor.contains(e.relatedTarget)) {
+          isPointerOverTermAnchor = false;
+          schedulePopoverAutoHide(POPOVER_HIDE_DELAY_MS);
+        }
+      });
+    }
+
+    document.documentElement.addEventListener('mouseleave', function () {
+      isPointerOverPopover = false;
+      isPointerOverTermAnchor = false;
+      schedulePopoverAutoHide(POPOVER_HIDE_DELAY_MS);
+    });
+
+    window.addEventListener('scroll', function () {
+      var pop = document.getElementById('term-popover');
+      if (pop && !pop.hidden && !isPointerOverPopover) {
+        hidePopover();
+      }
+    }, { passive: true });
 
     // Keyboard accessibility: Enter/Space flips card; Escape closes drawers/popover
     document.addEventListener('keydown', function (e) {

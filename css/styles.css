@@ -1794,6 +1794,14 @@ html[data-theme="dark"] .ics-btn {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.term-popover.is-fading {
+  opacity: 0;
+  transform: translateY(-4px);
 }
 
 .term-popover[hidden] {
