@@ -3,18 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LANA LE · LE THI LAN ANH — The Illuminated Numerological Dossier &amp; Life Compass</title>
+    <title>Illuminated Numerological Dossier &amp; Life Compass</title>
     <meta
       name="description"
-      content="An interactive bilingual (English / Vietnamese) Modern Pythagorean and Chaldean numerological dossier, real-time cosmic calendar, and life compass for Lana Le (Le Thi Lan Anh)."
+      content="An interactive bilingual (English / Vietnamese) Modern Pythagorean and Chaldean numerological dossier, real-time cosmic calendar, and life compass."
     />
     <meta
       property="og:title"
-      content="LANA LE · LE THI LAN ANH — The Illuminated Numerological Dossier &amp; Life Compass"
+      content="Illuminated Numerological Dossier &amp; Life Compass"
     />
     <meta
       property="og:description"
-      content="An interactive bilingual (English / Vietnamese) Modern Pythagorean and Chaldean numerological dossier, real-time cosmic calendar, and life compass for Lana Le (Le Thi Lan Anh)."
+      content="An interactive bilingual (English / Vietnamese) Modern Pythagorean and Chaldean numerological dossier, real-time cosmic calendar, and life compass."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -32,13 +32,13 @@
     <!-- Sticky Top Command Bar -->
     <header class="top-command-bar" id="top-command-bar">
       <div class="top-bar-inner">
-        <a href="#overview" class="brand-lockup" aria-label="Lana Le Numerological Dossier Home">
+        <a href="#overview" class="brand-lockup" id="brand-lockup" aria-label="Numerological Dossier Home">
           <svg class="brand-emblem" viewBox="0 0 28 28" width="24" height="24" aria-hidden="true">
             <circle cx="14" cy="14" r="12" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.55" />
             <polygon points="14,3.5 23,19.5 5,19.5" fill="none" stroke="currentColor" stroke-width="1.2" />
             <circle cx="14" cy="14" r="2.2" fill="currentColor" />
           </svg>
-          <span class="brand-title">Lana Le</span>
+          <span class="brand-title" id="brand-title">Dossier</span>
         </a>
 
         <nav class="primary-nav" id="primary-nav" aria-label="Dossier Sections">
@@ -48,7 +48,7 @@
           <a href="#grid" class="nav-link" data-nav="grid" data-en="3×3 Grid" data-vi="Biểu đồ 3×3">3×3 Grid</a>
           <a href="#karmic-masters" class="nav-link" data-nav="karmic-masters" data-en="Masters" data-vi="Số Chủ đạo">Masters</a>
           <a href="#timeline" class="nav-link" data-nav="timeline" data-en="Timeline" data-vi="Vận trình">Timeline</a>
-          <a href="#calendar" class="nav-link" data-nav="calendar" data-en="Calendar" data-vi="Lịch 2027">Calendar</a>
+          <a href="#calendar" class="nav-link" data-nav="calendar" data-en="Calendar" data-vi="Lịch Vận Trình">Calendar</a>
           <a href="#chaldean" class="nav-link" data-nav="chaldean" data-en="Chaldean" data-vi="Chaldean">Chaldean</a>
           <a href="#playbook" class="nav-link" data-nav="playbook" data-en="Playbook" data-vi="Cẩm nang">Playbook</a>
         </nav>
@@ -103,16 +103,16 @@
           <span class="control-label" data-en="Perspective" data-vi="Góc nhìn Tên">Perspective</span>
           <div class="segmented-control" role="group" aria-label="Name Perspective Selector">
             <button type="button" class="seg-btn is-active" data-perspective="all" data-en="All Layers" data-vi="Toàn bộ">All Layers</button>
-            <button type="button" class="seg-btn" data-perspective="birth" data-en="Birth: LE THI LAN ANH" data-vi="Khai sinh: LE THI LAN ANH">Birth: LE THI LAN ANH</button>
-            <button type="button" class="seg-btn" data-perspective="daily" data-en="Daily: LANA LE" data-vi="Thường gọi: LANA LE">Daily: LANA LE</button>
+            <button type="button" class="seg-btn" data-perspective="birth" id="btn-perspective-birth" data-en="Birth Name" data-vi="Khai sinh">Birth Name</button>
+            <button type="button" class="seg-btn" data-perspective="daily" id="btn-perspective-daily" data-en="Daily Name" data-vi="Thường gọi">Daily Name</button>
           </div>
         </div>
 
         <div class="control-group">
           <span class="control-label" data-en="Life Path Method" data-vi="Cách tính Đường đời">Life Path Method</span>
           <div class="segmented-control" role="group" aria-label="Calculation Method Toggle">
-            <button type="button" class="seg-btn is-active" data-method="horizontal" data-en="Horizontal (33/6)" data-vi="Cộng ngang (33/6)">Horizontal (33/6)</button>
-            <button type="button" class="seg-btn" data-method="component" data-en="Component (15/6)" data-vi="Từng phần (15/6)">Component (15/6)</button>
+            <button type="button" class="seg-btn is-active" data-method="horizontal" id="btn-method-horizontal" data-en="Horizontal" data-vi="Cộng ngang">Horizontal</button>
+            <button type="button" class="seg-btn" data-method="component" id="btn-method-component" data-en="Component" data-vi="Từng phần">Component</button>
           </div>
         </div>
       </div>
@@ -138,7 +138,7 @@
       <!-- 6. Lifespan Timeline & Interactive Age Scrubber -->
       <section id="timeline" class="dossier-section" aria-labelledby="heading-timeline"></section>
 
-      <!-- 7. Real-Time Calendar, 2027 Monthly Navigator & 5-Year Trajectory -->
+      <!-- 7. Real-Time Calendar, Monthly Navigator & Multi-Year Trajectory -->
       <section id="calendar" class="dossier-section" aria-labelledby="heading-calendar"></section>
 
       <!-- 8. East-Meets-West Chaldean Lens -->
@@ -210,8 +210,8 @@
     <!-- Accessible Status Toast -->
     <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
 
-    <!-- Pure Static Modular Scripts (Zero Build Step Required) -->
-    <script defer src="./js/data.js"></script>
+    <!-- Typed Data Layer + Modular Runtime Scripts -->
+    <script type="module" src="./src/data/index.ts"></script>
     <script defer src="./js/glossary.js"></script>
     <script defer src="./js/engine.js"></script>
     <script defer src="./js/visuals.js"></script>

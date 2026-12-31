@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LANA LE · LE THI LAN ANH — Illuminated Numerological Dossier
+   Illuminated Numerological Dossier & Life Compass
    Sunlit Vellum (Light) & Candlelit Obsidian (Dark) Design System
    Zero-build pure CSS with 3D Flip Physics, SVG Parchment Grain & Print Styles
    ========================================================================== */
@@ -1333,7 +1333,7 @@ html[data-theme="dark"] .today-cta:hover {
 }
 
 /* ==========================================================================
-   Section 7: Real-Time Calendar & 2027 Monthly Navigator
+   Section 7: Real-Time Calendar & Monthly Forecast Navigator
    ========================================================================== */
 .calendar-controls {
   display: flex;
@@ -1772,7 +1772,7 @@ html[data-theme="dark"] .ics-btn {
   margin-bottom: 0.45rem;
 }
 
-.glossary-lana-manifest {
+.glossary-subject-manifest {
   margin-top: 0.55rem;
   padding: 0.6rem 0.75rem;
   border-radius: var(--radius-sm);
@@ -1836,7 +1836,7 @@ html[data-theme="dark"] .ics-btn {
   color: var(--ink-secondary);
 }
 
-.popover-lana {
+.popover-subject {
   font-size: 0.8rem;
   line-height: 1.5;
   padding-top: 0.45rem;
